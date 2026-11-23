@@ -1,4 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { Resend } from 'resend';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -20,7 +22,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
-  const firstName = typeof name === 'string' && name.trim() ? name.trim() : 'there';
+  const firstName = (typeof name === 'string' && name.trim() ? name.trim() : 'there')
+    .slice(0, 60)
+    .replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+  let guide: Buffer;
+  try {
+    // Bundled via "includeFiles" in vercel.json
+    guide = await readFile(path.join(process.cwd(), 'assets', 'starter-guide.pdf'));
+  } catch (err) {
+    console.error('Could not read starter guide PDF:', err);
+    res.status(500).json({ error: 'Guide is unavailable' });
+    return;
+  }
 
   try {
     const resend = new Resend(apiKey);
@@ -30,12 +44,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       // once your domain is verified in the Resend dashboard.
       from: 'EmpowHER Strength <onboarding@resend.dev>',
       to: email,
-      subject: 'Your Free Guide from EmpowHER Strength',
+      subject: 'Your Free Starter Guide from EmpowHER Strength',
+      attachments: [{ filename: 'The EmpowHER Strength Starter Guide.pdf', content: guide }],
       html: `
         <div style="font-family: Georgia, serif; max-width: 480px; margin: 0 auto; color: #1a1a1a; line-height: 1.6;">
           <h1 style="font-size: 22px; margin-bottom: 16px;">Hi ${firstName},</h1>
-          <p>Thanks for requesting the EmpowHER Strength free guide! We're putting the finishing touches on the full 26-page PDF — myths debunked, form basics, progressive overload explained, and how to structure your week — and it'll land in your inbox shortly.</p>
-          <p>In the meantime, if you have questions about training, just reply to this email. Melody and Courtney read every one.</p>
+          <p>Thanks for requesting the EmpowHER Strength Starter Guide! Your copy is attached to this email — 13 pages covering choosing weights, sets and reps, training structure, recovery and progressive overload.</p>
+          <p>If you have questions about training, just reply to this email. Melody and Courtney read every one.</p>
           <p style="margin-top: 32px;">— The EmpowHER Strength Team</p>
         </div>
       `,
