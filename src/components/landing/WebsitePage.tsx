@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import '../../landing-v5.css';
 
 interface WebsitePageProps {
@@ -5,8 +6,19 @@ interface WebsitePageProps {
   onOpenGuide: () => void;
 }
 
+const TESTIMONIALS = [
+  { q: "Courtney helped me hit strength goals I never thought were possible. She coached me to squat 185 lbs for reps and deadlift 225 lbs for reps, weights that once felt completely unattainable. As I got stronger, she helped me build more defined muscle, and that confidence boost was huge. Courtney kept me motivated on the hard days, celebrated the wins with me, and helped me build a healthy relationship with both my body and the gym.", a: 'Isabelle' },
+  { q: "For women who are on the fence about lifting weights, don't underestimate the effect that weightlifting can have, both physically and mentally. Mel is an excellent teacher, she challenges you but also respects your limits. She teaches in a fun and relaxed way and she is always open for new suggestions or ideas.", a: 'Milou' },
+  { q: "Mel and Courtney’s understanding of human behavior is what I feel leads to long term results. Before jumping into a workout routine, you put effort into understanding one’s cognitive process related to working out. Helping me change my thoughts and relationship with the gym has helped immensely. Their sole focus is helping their clients feel strong and confident.", a: 'Daniella' },
+  { q: "I am very glad that I started this journey, which is now part of my routine. Seeing progress over time has really boosted my confidence in what my body can do, which I wouldn't have thought possible before.", a: 'Carlotta' },
+  { q: "Courtney always has a positive, ready-to-go attitude. She's knowledgeable about exercises for pain management, listens to her clients' individual needs and wants, and is always willing to learn from them, too.", a: 'Anonymous Client' },
+  { q: "The perfect mix of caring and badass. I cannot imagine better coaches.", a: 'Claudia' },
+];
 
 export function WebsitePage({ onOpenProgramBuilder, onOpenGuide }: WebsitePageProps) {
+  const [testi, setTesti] = useState(0);
+  const nextTesti = () => setTesti(i => (i + 1) % TESTIMONIALS.length);
+  const prevTesti = () => setTesti(i => (i - 1 + TESTIMONIALS.length) % TESTIMONIALS.length);
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
   return (
@@ -32,58 +44,48 @@ export function WebsitePage({ onOpenProgramBuilder, onOpenGuide }: WebsitePagePr
 
       {/* ── HERO ── */}
       <section className="ln-hero">
-        <div className="ln-hero-left">
-          <div className="ln-hero-eyebrow">
-            <div className="ln-hero-eyebrow-line" />
-            <div className="ln-hero-eyebrow-text">EmpowHER Strength LLC</div>
-          </div>
-          <p className="ln-hero-pre">EmpowHER Strength</p>
+        <div className="ln-hero-inner">
           <h1 className="ln-hero-h">
-            Stronger.
-            <span className="accent">Not smaller.</span>
+            Want to get
+            <span className="accent">StrongHER?</span>
           </h1>
-          <div className="ln-hero-rule">
-            <div className="ln-hero-rule-line" />
-            <div className="ln-hero-rule-text">strength training for women</div>
-            <div className="ln-hero-rule-line" />
-          </div>
           <div className="ln-hero-sub">
-            <p>For the woman who wants to get stronger but doesn't know where to start.</p>
-            <p>For the woman who feels intimidated walking into the gym. The one who's worried she's using the wrong weight, performing exercises incorrectly, or simply has no idea where to begin.</p>
-            <p>We're here for you.</p>
-            <p><strong>At EmpowHER Strength, Coach Mel and Coach Courtney teach you how to lift with proper form, build genuine confidence, and become truly strong—without the confusion or intimidation.</strong></p>
-            <p>Our beginner-friendly programs are designed around your body, your goals, and your pace. You'll get expert coaching, evidence-based women's health education, and clear explanations that help you understand why you're doing what you're doing—not just what to do.</p>
-            <p>Because confidence doesn't come from guessing.</p>
-            <p>It comes from learning, growing, and realizing you're capable of far more than you ever imagined.</p>
+            <p>Want to get stronger but don't know where to start?</p>
+            <p>
+                Whether you're a beginner, an athlete, a mother, or over 65, 
+                <strong> EmpowHER Strength is for every woman, every body type, 
+                and every starting point.</strong> Coaches Mel and Courtney 
+                bring a combined 10 years of personal training experience, 
+                first-hand experience as athletes and lifters, master's degrees, 
+                and certifications as behavior analysts. We're here to help you 
+                build muscle, improve performance, and develop the strength to 
+                support you in everyday life. The weight room belongs to you, too.
+            </p>
+            <p>
+              No matter where you are in your fitness journey, we have tools and 
+              resources to help you move forward. Start with our <strong>FREE guide</strong> to learn 
+              the basics of strength training and build confidence in the gym. Want 
+              to learn your lifts? Our <strong>Form Foundation program</strong> breaks down the 
+              fundamentals to help you develop proper technique. Our <strong>Program Builder</strong> 
+              lets you create, organize, and track your workouts, while <strong>Individualized 
+              Online Coaching</strong> provides personalized programming and support tailored 
+              to your goals.
+            </p>
+
+            <p>
+              <strong>
+              Ready to become EmpowHERed? Click below to explore our programs, find 
+              the support that works for you, and take your next step toward getting 
+              stronger.
+              </strong>
+            </p>
+            
           </div>
-          <p style={{ fontFamily: 'var(--serif)', fontSize: '18px', fontStyle: 'italic', fontWeight: 300, color: 'var(--faint)', lineHeight: 1.6, maxWidth: '440px', marginBottom: '32px' }}>
-            "We had to figure it out on our own. You shouldn't have to."
-          </p>
+          
           <div className="ln-hero-btns">
             <button className="ln-btn ln-btn-teal" onClick={() => scrollTo('programs')}>Start Here →</button>
             <button className="ln-btn ln-btn-gold" onClick={onOpenGuide}>Get the Free Guide</button>
             <button className="ln-btn ln-btn-ghost" onClick={onOpenProgramBuilder}>Program Builder</button>
-          </div>
-        </div>
-
-        <div className="ln-hero-right">
-          <div className="ln-hero-right-bg" />
-          <div className="ln-hero-right-content">
-            <div className="ln-hero-stat">
-              <div className="ln-hs-num">Strong<em>HER</em></div>
-              <div className="ln-hs-label">Build real, functional strength</div>
-              <div className="ln-hs-sub">Progressive, structured lifting that builds muscle, improves performance, and makes everyday life feel easier</div>
-            </div>
-            <div className="ln-hero-stat">
-              <div className="ln-hs-num">Smart<em>HER</em></div>
-              <div className="ln-hs-label">Understand your training and your body</div>
-              <div className="ln-hs-sub">We cut through the noise, debunk the misinformation, and teach you what the research actually says about women and strength</div>
-            </div>
-            <div className="ln-hero-stat">
-              <div className="ln-hs-num">Bold<em>HER</em></div>
-              <div className="ln-hs-label">Build confidence that lasts</div>
-              <div className="ln-hs-sub">From intimidated to walking into any gym knowing exactly what you're doing and actually enjoying it</div>
-            </div>
           </div>
         </div>
       </section>
@@ -98,92 +100,96 @@ export function WebsitePage({ onOpenProgramBuilder, onOpenGuide }: WebsitePagePr
           <div className="ln-section-h" style={{ marginBottom: '16px' }}>
             We interviewed women just like you.<br />Here's what they <em>told us.</em>
           </div>
-          <p style={{ fontSize: '15px', fontWeight: 300, color: 'var(--muted)', lineHeight: 1.9, maxWidth: '640px', marginBottom: '48px' }}>
-            We asked women about their relationship with the gym and strength training. The same things came up over and over again.
+          <p style={{ fontSize: '15px', fontWeight: 300, color: '#b8afa4', lineHeight: 1.9, maxWidth: '640px', marginBottom: '48px' }}>
+            We asked women about their experiences with strength training, particularly the challenges and barriers they face when using free weights and resistance equipment. These were some of the recurring themes.
           </p>
 
-          <div className="ln-iy-hero-card">
-            <div className="ln-iy-hero-num">"</div>
-            <div>
-              <div className="ln-iy-hero-q">I don't know what to do. I pick up a weight, put it back down, and leave feeling like I wasted my time.</div>
-              <div className="ln-iy-hero-body">This was the most common thing women told us. Not laziness. Not lack of motivation. Just not knowing, and not having anyone to show them. <strong>That's exactly the gap we fill.</strong></div>
-            </div>
-          </div>
-
-          <div className="ln-iy-grid" style={{ marginTop: '3px' }}>
-            <div className="ln-iy-card">
-              <div className="ln-iy-card-n">"</div>
-              <div className="ln-iy-card-q">I feel like everyone is watching me and I'm going to do something wrong.</div>
-              <div className="ln-iy-card-d">That feeling is real and incredibly common, especially in a space that has historically not been built for women. You are not imagining it. And you are not alone.</div>
-            </div>
-            <div className="ln-iy-card">
-              <div className="ln-iy-card-n">"</div>
-              <div className="ln-iy-card-q">I've been doing cardio and classes for years but I know I should be lifting. I just don't know how.</div>
-              <div className="ln-iy-card-d">You are already active. You already show up. You just need someone to teach you the other half, properly, in a way that actually makes sense.</div>
-            </div>
-            <div className="ln-iy-card">
-              <div className="ln-iy-card-n">"</div>
-              <div className="ln-iy-card-q">There's so much information online and I don't know what's actually true.</div>
-              <div className="ln-iy-card-d">Peptides. Toning programs. Skinny trends. The fitness industry constantly lies to women. We stay on top of the research so you don't have to.</div>
-            </div>
-            <div className="ln-iy-card">
-              <div className="ln-iy-card-n">"</div>
-              <div className="ln-iy-card-q">I want to feel strong. Not just look a certain way. Actually feel strong.</div>
-              <div className="ln-iy-card-d">That is exactly what we build. Real functional strength that shows up in the gym, in your sport, and in your everyday life.</div>
-            </div>
-          </div>
+          <details className="ln-iy-hero-card">
+            <summary className="ln-iy-hero-sum">
+              <span className="ln-iy-hero-num">"</span>
+              <span className="ln-iy-hero-q">I'm never sure if my form is correct. I'm worried about doing something wrong, setting up equipment incorrectly or hurting myself.</span>
+              <span className="ln-iy-chev" aria-hidden="true" />
+            </summary>
+            <div className="ln-iy-hero-body">Not knowing how to perform an exercise or use a piece of equipment can make the weight room intimidating. Several women mentioned worrying about getting hurt, looking foolish or simply not knowing if they were doing an exercise correctly. You shouldn't have to guess. Learning proper technique and understanding how to move safely are skills you can build.</div>
+          </details>
+          <details className="ln-iy-hero-card">
+            <summary className="ln-iy-hero-sum">
+              <span className="ln-iy-hero-num">"</span>
+              <span className="ln-iy-hero-q">I feel self-conscious about my body when working out. I worry about being judged, especially in a male-dominated space.</span>
+              <span className="ln-iy-chev" aria-hidden="true" />
+            </summary>
+            <div className="ln-iy-hero-body">Feeling uncomfortable or intimidated in the gym shouldn't be another barrier to getting stronger. Women shouldn't have to feel out of place in the weight room. You deserve to feel confident taking up space, learning new movements and getting stronger at your own pace.</div>
+          </details>
+          <details className="ln-iy-hero-card">
+            <summary className="ln-iy-hero-sum">
+              <span className="ln-iy-hero-num">"</span>
+              <span className="ln-iy-hero-q">I already walk, bike, run, swim and do yoga or Pilates. I want to start lifting, but I don't know which exercises are actually effective or how to make strength training work alongside everything else I do.</span>
+              <span className="ln-iy-chev" aria-hidden="true" />
+            </summary>
+            <div className="ln-iy-hero-body">Being active is a great starting point, but strength training brings its own learning curve. Knowing which exercises to choose, how to structure your workouts and how to complement your other activities makes a difference. Your training should support your goals, whether that's building muscle, improving athletic performance or simply feeling stronger.</div>
+          </details>
+          <details className="ln-iy-hero-card">
+            <summary className="ln-iy-hero-sum">
+              <span className="ln-iy-hero-num">"</span>
+              <span className="ln-iy-hero-q">I don't want to get too bulky or look like a man. I see so much conflicting advice about strength training that I don't know what to believe.</span>
+              <span className="ln-iy-chev" aria-hidden="true" />
+            </summary>
+            <div className="ln-iy-hero-body">Will lifting make me bulky? Is deadlifting bad for my back? Do women need to train differently? There's so much information online, and often just as much conflicting advice. We do our best to stay up to date with the latest research, continually review our approach and adapt our coaching to the people we work with. We want you to understand not just what to do, but why you're doing it.</div>
+          </details>
+          <details className="ln-iy-hero-card">
+            <summary className="ln-iy-hero-sum">
+              <span className="ln-iy-hero-num">"</span>
+              <span className="ln-iy-hero-q">I struggle with staying consistent. I want someone to help me set realistic goals, keep me accountable and give me the support I need to keep progressing.</span>
+              <span className="ln-iy-chev" aria-hidden="true" />
+            </summary>
+            <div className="ln-iy-hero-body">Getting stronger takes time, and having a plan is only part of the picture. Learning how to build sustainable habits, measure progress and adjust your training along the way can make all the difference. Our goal is to give you the knowledge and confidence to eventually take ownership of your own training.</div>
+          </details>
         </div>
       </section>
 
-      {/* ── WHAT WE OFFER ── */}
+      {/* ── TESTIMONIALS ── */}
       <section className="ln-section" id="about">
         <div className="ln-inner">
-          <div className="ln-approach-wrap">
-            <div>
-              <div className="ln-eyebrow">
-                <div className="ln-eyebrow-line" />
-                <div className="ln-eyebrow-text">What we offer</div>
+          <div className="ln-eyebrow">
+            <div className="ln-eyebrow-line" />
+            <div className="ln-eyebrow-text">Real women, real results</div>
+          </div>
+          <div className="ln-section-h gold" style={{ marginBottom: '48px' }}>
+            What it feels like<br />to finally get <em>strong.</em>
+          </div>
+          <div className="ln-testi-intro">
+            <div className="ln-testi-featured ln-carousel">
+              <div className="ln-carousel-slides" aria-live="polite">
+                {TESTIMONIALS.map((t, i) => (
+                  <div key={t.a} className={`ln-carousel-slide${i === testi ? ' active' : ''}`} aria-hidden={i !== testi}>
+                    <div className="qt">"{t.q}"</div>
+                    <div className="qa">- {t.a}</div>
+                  </div>
+                ))}
               </div>
-              <div className="ln-section-h" style={{ marginBottom: '20px' }}>
-                Three things.<br />Every <em>single</em> time.
-              </div>
-              <p style={{ fontSize: '15px', fontWeight: 300, color: 'var(--muted)', lineHeight: 1.9, marginBottom: '40px' }}>
-                Every program, every session, every piece of feedback we give is built around these three things. Nothing more, nothing less.
-              </p>
-              <div className="ln-pillar">
-                <div className="ln-pillar-num">01</div>
-                <div>
-                  <div className="ln-pillar-title">Strong<span className="hl">HER</span></div>
-                  <div className="ln-pillar-body">Progressive, structured lifting built around your specific goals. Not a generic plan. A real program that gets harder in the right ways so you are always moving forward and always know exactly why.</div>
+              <div className="ln-carousel-controls">
+                <button className="ln-carousel-btn" onClick={prevTesti} aria-label="Previous testimonial">←</button>
+                <div className="ln-carousel-dots">
+                  {TESTIMONIALS.map((t, i) => (
+                    <button
+                      key={t.a}
+                      className={`ln-carousel-dot${i === testi ? ' active' : ''}`}
+                      onClick={() => setTesti(i)}
+                      aria-label={`Show testimonial ${i + 1}`}
+                    />
+                  ))}
                 </div>
-              </div>
-              <div className="ln-pillar">
-                <div className="ln-pillar-num">02</div>
-                <div>
-                  <div className="ln-pillar-title">Smart<span className="hl">HER</span></div>
-                  <div className="ln-pillar-body">We explain everything. Every exercise, every rep range, every reason. We stay on top of the latest research, debunk the misinformation, and keep you informed about women's health and fitness.</div>
-                </div>
-              </div>
-              <div className="ln-pillar">
-                <div className="ln-pillar-num">03</div>
-                <div>
-                  <div className="ln-pillar-title">Bold<span className="hl">HER</span></div>
-                  <div className="ln-pillar-body">When you know you are moving correctly, everything changes. The gym stops being intimidating. You stop second-guessing yourself. Lifting becomes something you actually look forward to.</div>
-                </div>
+                <button className="ln-carousel-btn" onClick={nextTesti} aria-label="Next testimonial">→</button>
               </div>
             </div>
-            <div>
-              <div className="ln-quote-block">
-                <div className="ln-quote-text">"Their sole focus is helping their clients feel strong and confident. Before jumping into a workout routine, they put effort into understanding your cognitive process. That is what leads to long-term results."</div>
-                <div className="ln-quote-attr">- Daniella, EmpowHER client</div>
+            <div className="ln-testi-number-panel">
+              <div>
+                <div className="ln-tn-n">225</div>
+                <div className="ln-tn-l">lb deadlift. Isabelle went from never lifting to competition weight.</div>
               </div>
-              <div className="ln-quote-block">
-                <div className="ln-quote-text">"I had never seen myself as a gym person. I gained the confidence that over time, with good instruction and patience, I can see progress."</div>
-                <div className="ln-quote-attr">- Carlotta, EmpowHER client</div>
-              </div>
-              <div className="ln-quote-block" style={{ borderColor: 'var(--teal)' }}>
-                <div className="ln-quote-text">"It is no way I would have come to the gym otherwise. I know it is doing me good so I am grateful."</div>
-                <div className="ln-quote-attr">- CERN client</div>
+              <div>
+                <div className="ln-tn-n">185</div>
+                <div className="ln-tn-l">lb squat. Same client. "Once felt completely unattainable."</div>
               </div>
             </div>
           </div>
@@ -205,16 +211,17 @@ export function WebsitePage({ onOpenProgramBuilder, onOpenGuide }: WebsitePagePr
           <div className="ln-prog-grid">
             <div className="ln-prog-card">
               <span className="ln-prog-tag ln-tag-free">Free</span>
-              <div className="ln-prog-name">The Guide</div>
+              <div className="ln-prog-name">The EmpowHER Starter Guide</div>
               <div className="ln-prog-price">$0</div>
-              <div className="ln-prog-tagline">Everything you were never taught, in one place.</div>
-              <p className="ln-prog-desc">26 pages. No fluff. Myths debunked, form basics explained, progressive overload made simple. A clear picture of what to do when you walk into the gym.</p>
+              <div className="ln-prog-tagline">Everything you need to get started with strength training, without the guesswork.</div>
+              <p className="ln-prog-desc">A practical 13-page guide covering the fundamentals of lifting, from choosing weights and understanding reps to structuring workouts and progressing over time. Clear explanations, common myths debunked, and practical advice you can actually use in the gym.</p>
               <div className="ln-prog-includes">
-                <div className="ln-prog-inc">The 6 biggest lifting myths debunked</div>
-                <div className="ln-prog-inc">How to choose weights, reps and sets</div>
-                <div className="ln-prog-inc">Progressive overload in plain English</div>
-                <div className="ln-prog-inc">Form basics and how to self-assess</div>
-                <div className="ln-prog-inc">Balancing lifting, cardio and real life</div>
+                <div className="ln-prog-inc">Common myths about women and weightlifting</div>
+                <div className="ln-prog-inc">How often to train, rest and recover</div>
+                <div className="ln-prog-inc">Choosing weights, sets and reps</div>
+                <div className="ln-prog-inc">Understanding RPE, RIR and progressive overload</div>
+                <div className="ln-prog-inc">Building an effective workout</div>
+                <div className="ln-prog-inc">Choosing exercises and understanding equipment</div>
               </div>
               <button className="ln-btn ln-btn-ghost" style={{ width: '100%', textAlign: 'center' }} onClick={onOpenGuide}>Download Free</button>
             </div>
@@ -269,7 +276,7 @@ export function WebsitePage({ onOpenProgramBuilder, onOpenGuide }: WebsitePagePr
       </section>
 
       {/* ── COACHES ── */}
-      <section className="ln-section dark">
+      <section className="ln-section">
         <div className="ln-inner">
           <div className="ln-eyebrow">
             <div className="ln-eyebrow-line" />
@@ -316,59 +323,8 @@ export function WebsitePage({ onOpenProgramBuilder, onOpenGuide }: WebsitePagePr
         </div>
       </section>
 
-      {/* ── TESTIMONIALS ── */}
-      <section className="ln-section alt">
-        <div className="ln-inner">
-          <div className="ln-eyebrow">
-            <div className="ln-eyebrow-line" />
-            <div className="ln-eyebrow-text">Real women, real results</div>
-          </div>
-          <div className="ln-section-h gold" style={{ marginBottom: '48px' }}>
-            What it feels like<br />to finally get <em>strong.</em>
-          </div>
-          <div className="ln-testi-intro">
-            <div className="ln-testi-featured">
-              <div className="qt">"Their sole focus is helping their clients feel strong and confident. <strong>Helping me change my thoughts and relationship with the gym has helped immensely.</strong>"</div>
-              <div className="qa">- Daniella</div>
-            </div>
-            <div className="ln-testi-number-panel">
-              <div>
-                <div className="ln-tn-n">225</div>
-                <div className="ln-tn-l">lb deadlift. Isabelle went from never lifting to competition weight.</div>
-              </div>
-              <div>
-                <div className="ln-tn-n">185</div>
-                <div className="ln-tn-l">lb squat. Same client. "Once felt completely unattainable."</div>
-              </div>
-            </div>
-          </div>
-          <div className="ln-testi-grid" style={{ marginTop: '3px' }}>
-            <div className="ln-tcard">
-              <div className="ln-tcard-stars">★★★★★</div>
-              <p className="ln-tcard-q">"Courtney helped me hit strength goals I never thought possible. <strong>Weights that once felt completely unattainable.</strong> The confidence boost was everything."</p>
-              <div className="ln-tcard-a">- Isabelle</div>
-            </div>
-            <div className="ln-tcard">
-              <div className="ln-tcard-stars">★★★★★</div>
-              <p className="ln-tcard-q">"I had never seen myself as a gym person. <strong>I gained the confidence that over time, with good instruction, I can see progress.</strong>"</p>
-              <div className="ln-tcard-a">- Carlotta</div>
-            </div>
-            <div className="ln-tcard">
-              <div className="ln-tcard-stars">★★★★★</div>
-              <p className="ln-tcard-q">"Don't underestimate the effect that weightlifting can have. <strong>Mel challenges you but also respects your limits.</strong>"</p>
-              <div className="ln-tcard-a">- Milou</div>
-            </div>
-            <div className="ln-tcard">
-              <div className="ln-tcard-stars">★★★★★</div>
-              <p className="ln-tcard-q">"<strong>The perfect mix of caring and badass.</strong> I cannot imagine better coaches."</p>
-              <div className="ln-tcard-a">- Claudia</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* ── FREE GUIDE ── */}
-      <section className="ln-section dark" id="guide">
+      <section className="ln-section alt" id="guide">
         <div className="ln-inner">
           <div className="ln-guide-grid">
             <div>
@@ -380,7 +336,7 @@ export function WebsitePage({ onOpenProgramBuilder, onOpenGuide }: WebsitePagePr
                 We had to figure it<br />out on our own. <em>You don't.</em>
               </div>
               <p style={{ fontSize: '15px', fontWeight: 300, color: 'var(--muted)', lineHeight: 1.9, marginBottom: '14px' }}>
-                26 pages of everything I wish someone had told me when I started. Myths debunked. Form basics. Progressive overload explained. How to structure your week and actually understand what you are doing.
+                13 pages of everything I wish someone had told me when I started. Myths debunked. Form basics. Progressive overload explained. How to structure your week and actually understand what you are doing.
               </p>
               <p style={{ fontSize: '15px', fontWeight: 300, color: 'var(--muted)', lineHeight: 1.9, marginBottom: '36px' }}>
                 <strong style={{ color: 'var(--warm)', fontWeight: 400 }}>Read it once. Use it forever.</strong>

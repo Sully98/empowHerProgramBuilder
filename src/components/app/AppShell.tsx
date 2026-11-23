@@ -131,7 +131,18 @@ export function AppShell({
   };
 
   const handleExportXlsx = () => {
-    const { overloadPlan, activeDays, selectedMethods, deloadPct, programName, goalLabel, splitLabel, weekCount, deloadOn } = buildProgramData();
+    const { overloadPlan: generatedPlan, activeDays, selectedMethods: chosenMethods, deloadPct, programName, goalLabel, splitLabel, weekCount, deloadOn, blockWeeks } = buildProgramData();
+
+    // If no overload plan has been generated (or it was cleared), still export every
+    // week of the block using the base program, rather than a single unlabeled week.
+    const overloadPlan: typeof generatedPlan = generatedPlan.length > 0
+      ? generatedPlan
+      : Array.from({ length: weekCount }, (_, i) => {
+          const week = i + 1;
+          const isDeload = deloadOn && week === weekCount && week > blockWeeks;
+          return { week, isDeload, label: isDeload ? 'Deload' : `Week ${week}`, instructions: [] };
+        });
+    const selectedMethods = generatedPlan.length > 0 ? chosenMethods : (new Set() as typeof chosenMethods);
 
     const COLS = ['Week', 'Day', 'Exercise', 'Muscle Group', 'Set', 'Reps', 'Target Weight', 'Actual Weight', 'Actual Reps', 'Focus / Notes', 'Comments'];
     const COL_WIDTHS = [22, 18, 28, 14, 6, 10, 14, 14, 12, 38, 32];
@@ -229,11 +240,7 @@ export function AppShell({
       }
     };
 
-    if (overloadPlan.length > 0) {
-      overloadPlan.forEach(wp => pushWeekRows(wp));
-    } else {
-      pushWeekRows(null);
-    }
+    overloadPlan.forEach(wp => pushWeekRows(wp));
 
     const ws = XLSX.utils.aoa_to_sheet(wsData as unknown as unknown[][]);
     ws['!cols'] = COL_WIDTHS.map(w => ({ wch: w }));
@@ -245,9 +252,19 @@ export function AppShell({
   };
 
   const handlePrint = () => {
-    const { overloadPlan, activeDays, selectedMethods, deloadPct, programName, goalLabel, splitLabel, weekCount, deloadOn } = buildProgramData();
+    const { overloadPlan: generatedPlan, activeDays, selectedMethods: chosenMethods, deloadPct, programName, goalLabel, splitLabel, weekCount, deloadOn, blockWeeks } = buildProgramData();
 
-    const weeksHtml = overloadPlan.length > 0 ? overloadPlan.map(wp => {
+    // No generated overload plan: still print every week using the base program.
+    const overloadPlan: typeof generatedPlan = generatedPlan.length > 0
+      ? generatedPlan
+      : Array.from({ length: weekCount }, (_, i) => {
+          const week = i + 1;
+          const isDeload = deloadOn && week === weekCount && week > blockWeeks;
+          return { week, isDeload, label: isDeload ? 'Deload' : `Week ${week}`, instructions: [] };
+        });
+    const selectedMethods = generatedPlan.length > 0 ? chosenMethods : (new Set() as typeof chosenMethods);
+
+    const weeksHtml = overloadPlan.map(wp => {
       const instrHtml = wp.instructions.map(instr =>
         `<span class="instr-item"><strong>${instr.method}:</strong> ${instr.detail}</span>`
       ).join('');
@@ -301,38 +318,7 @@ export function AppShell({
         ${instrHtml ? `<div class="week-instrs">${instrHtml}</div>` : ''}
         ${daysHtml}
       </div>`;
-    }).join('') : (() => {
-      const daysHtml = activeDays.map(day => {
-        if (day.exercises.length === 0) return '';
-        const rowsHtml = day.exercises.map((ex, i) => {
-          const rowClass = i % 2 === 0 ? 'r-even' : 'r-odd';
-          return ex.setRows.map((row, si) => `<tr class="${rowClass}">
-            ${si === 0 ? `<td class="ex-name" rowspan="${ex.setRows.length}">${ex.name}</td><td class="muscle" rowspan="${ex.setRows.length}">${ex.muscle}</td>` : ''}
-            <td class="set-num">${si + 1}</td>
-            <td class="sets">${row.reps}</td>
-            <td class="weight">${row.weight || '—'}</td>
-            ${si === 0 ? `<td class="notes" rowspan="${ex.setRows.length}">—</td>` : ''}
-            <td class="writeable"></td>
-            <td class="writeable"></td>
-            ${si === 0 ? `<td class="writeable comments" rowspan="${ex.setRows.length}"></td>` : ''}
-          </tr>`).join('');
-        }).join('');
-        return `<div class="day-block">
-          <div class="day-header">${day.label}</div>
-          <table>
-            <thead><tr>
-              <th style="width:17%">Exercise</th><th style="width:7%">Muscle</th>
-              <th style="width:5%">Set</th><th style="width:8%">Reps</th>
-              <th style="width:11%">Target Wt</th><th style="width:12%">Focus / Notes</th>
-              <th style="width:9%">Actual Wt</th><th style="width:9%">Actual Reps</th>
-              <th style="width:21%">Comments</th>
-            </tr></thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        </div>`;
-      }).join('');
-      return `<div class="week-block"><div class="week-header"><span class="week-title">Program — No Overload Plan</span></div>${daysHtml}</div>`;
-    })();
+    }).join('');
 
     const totalEx = activeDays.reduce((a, d) => a + d.exercises.length, 0);
     const totalSets = activeDays.reduce((a, d) => a + d.exercises.reduce((b, e) => b + e.setRows.length, 0), 0);
@@ -347,8 +333,8 @@ export function AppShell({
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: #1a1a1a;
-      color: #f8f2dd;
+      background: #ffffff;
+      color: #111111;
       font-family: 'DM Sans', sans-serif;
       font-size: 11px;
       padding: 32px 36px;
@@ -362,7 +348,7 @@ export function AppShell({
       gap: 20px;
       padding-bottom: 20px;
       margin-bottom: 22px;
-      border-bottom: 1px solid #363636;
+      border-bottom: 1px solid #cccccc;
     }
     .brand-title {
       font-family: 'Cormorant Garamond', serif;
@@ -370,15 +356,15 @@ export function AppShell({
       font-weight: 700;
       letter-spacing: -0.5px;
       line-height: 1;
-      color: #f8f2dd;
+      color: #111111;
     }
-    .brand-title em { color: #7bb5b2; font-style: normal; }
+    .brand-title em { color: #2f7d79; font-style: normal; }
     .brand-tag {
       font-family: 'DM Mono', monospace;
       font-size: 8px;
       letter-spacing: 3px;
       text-transform: uppercase;
-      color: #8a8070;
+      color: #555555;
       margin-top: 6px;
     }
     .prog-meta { text-align: right; }
@@ -386,14 +372,14 @@ export function AppShell({
       font-family: 'Cormorant Garamond', serif;
       font-size: 24px;
       font-weight: 600;
-      color: #edd286;
+      color: #9a7414;
     }
     .prog-details {
       font-family: 'DM Mono', monospace;
       font-size: 8px;
       letter-spacing: 2px;
       text-transform: uppercase;
-      color: #8a8070;
+      color: #555555;
       margin-top: 5px;
     }
 
@@ -401,13 +387,13 @@ export function AppShell({
     .stats-row {
       display: flex;
       margin-bottom: 24px;
-      border: 1px solid #2a2a2a;
-      background: #141414;
+      border: 1px solid #d0d0d0;
+      background: #f3f3f3;
     }
     .stat {
       flex: 1;
       padding: 14px 12px;
-      border-right: 1px solid #2a2a2a;
+      border-right: 1px solid #d0d0d0;
       text-align: center;
     }
     .stat:last-child { border-right: none; }
@@ -415,54 +401,54 @@ export function AppShell({
       font-family: 'Cormorant Garamond', serif;
       font-size: 28px;
       font-weight: 600;
-      color: #f8f2dd;
+      color: #111111;
       line-height: 1;
     }
-    .stat-num.gold { color: #edd286; }
-    .stat-num.teal { color: #7bb5b2; }
+    .stat-num.gold { color: #9a7414; }
+    .stat-num.teal { color: #2f7d79; }
     .stat-lbl {
       font-family: 'DM Mono', monospace;
       font-size: 7px;
       letter-spacing: 2px;
       text-transform: uppercase;
-      color: #8a8070;
+      color: #555555;
       margin-top: 4px;
     }
 
     /* ── Week blocks ── */
     .week-block {
       margin-bottom: 24px;
-      border: 1px solid #2a2a2a;
+      border: 1px solid #d0d0d0;
     }
-    .week-block.deload { border-color: #7bb5b2; }
+    .week-block.deload { border-color: #2f7d79; }
     .week-header {
-      background: #141414;
-      border-bottom: 2px solid #7bb5b2;
+      background: #f3f3f3;
+      border-bottom: 2px solid #2f7d79;
       padding: 11px 16px;
       display: flex;
       align-items: center;
       gap: 12px;
     }
-    .week-block.deload .week-header { border-bottom-color: #edd286; }
+    .week-block.deload .week-header { border-bottom-color: #9a7414; }
     .week-title {
       font-family: 'Cormorant Garamond', serif;
       font-size: 20px;
       font-weight: 600;
-      color: #f8f2dd;
+      color: #111111;
     }
     .deload-badge {
       font-family: 'DM Mono', monospace;
       font-size: 7px;
       letter-spacing: 2px;
       text-transform: uppercase;
-      background: rgba(237,210,134,0.15);
-      color: #edd286;
+      background: rgba(154,116,20,0.12);
+      color: #9a7414;
       padding: 2px 8px;
-      border: 1px solid rgba(237,210,134,0.3);
+      border: 1px solid rgba(154,116,20,0.4);
     }
     .week-instrs {
-      background: #202020;
-      border-bottom: 1px solid #2a2a2a;
+      background: #f7f7f7;
+      border-bottom: 1px solid #d0d0d0;
       padding: 8px 16px;
       display: flex;
       flex-wrap: wrap;
@@ -472,58 +458,58 @@ export function AppShell({
       font-family: 'DM Mono', monospace;
       font-size: 8px;
       letter-spacing: 0.5px;
-      color: #8a8070;
+      color: #555555;
     }
-    .instr-item strong { color: #7bb5b2; }
+    .instr-item strong { color: #2f7d79; }
 
     /* ── Day sub-header ── */
-    .day-block { border-top: 1px solid #2a2a2a; }
+    .day-block { border-top: 1px solid #d0d0d0; }
     .day-block:first-of-type { border-top: none; }
     .day-header {
-      background: #202020;
-      border-left: 3px solid #7bb5b2;
+      background: #f7f7f7;
+      border-left: 3px solid #2f7d79;
       padding: 7px 16px;
       font-family: 'DM Mono', monospace;
       font-size: 9px;
       letter-spacing: 2px;
       text-transform: uppercase;
-      color: #7bb5b2;
+      color: #2f7d79;
     }
-    .week-block.deload .day-header { border-left-color: #edd286; color: #edd286; }
+    .week-block.deload .day-header { border-left-color: #9a7414; color: #9a7414; }
 
     /* ── Table ── */
     table { width: 100%; border-collapse: collapse; }
-    thead tr { background: #252525; }
+    thead tr { background: #ececec; }
     th {
       font-family: 'DM Mono', monospace;
       font-size: 7px;
       letter-spacing: 1.5px;
       text-transform: uppercase;
-      color: #8a8070;
+      color: #555555;
       padding: 7px 10px;
       text-align: left;
-      border-bottom: 1px solid #2a2a2a;
+      border-bottom: 1px solid #d0d0d0;
       font-weight: 500;
     }
     td {
       padding: 8px 10px;
-      border-bottom: 1px solid #252525;
+      border-bottom: 1px solid #ececec;
       vertical-align: middle;
     }
-    tr.r-even td { background: #1e1e1e; }
-    tr.r-odd  td { background: #1a1a1a; }
-    .ex-name { font-weight: 500; color: #f8f2dd; font-size: 11px; }
+    tr.r-even td { background: #ffffff; }
+    tr.r-odd  td { background: #fafafa; }
+    .ex-name { font-weight: 500; color: #111111; font-size: 11px; }
     .muscle {
       font-family: 'DM Mono', monospace;
       font-size: 8px;
       letter-spacing: 1px;
       text-transform: uppercase;
-      color: #7bb5b2;
+      color: #2f7d79;
     }
-    .set-num { font-family: 'DM Mono', monospace; font-size: 9px; color: #8a8070; text-align: center; }
-    .sets { font-weight: 600; color: #f8f2dd; }
-    .weight { color: #edd286; font-weight: 500; }
-    .notes { color: #8a8070; font-size: 10px; }
+    .set-num { font-family: 'DM Mono', monospace; font-size: 9px; color: #555555; text-align: center; }
+    .sets { font-weight: 600; color: #111111; }
+    .weight { color: #9a7414; font-weight: 500; }
+    .notes { color: #555555; font-size: 10px; }
     .writeable { background: #ffffff !important; }
     .comments { min-width: 120px; }
 
@@ -531,7 +517,7 @@ export function AppShell({
     .doc-footer {
       margin-top: 28px;
       padding-top: 14px;
-      border-top: 1px solid #2a2a2a;
+      border-top: 1px solid #d0d0d0;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -541,14 +527,21 @@ export function AppShell({
       font-size: 7px;
       letter-spacing: 2px;
       text-transform: uppercase;
-      color: #8a8070;
+      color: #555555;
     }
-    .footer-accent { color: #7bb5b2; }
+    .footer-accent { color: #2f7d79; }
+
+    html { background: #ffffff; }
+    @page { margin: 10mm; background: #ffffff; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+    thead { display: table-header-group; }
+    .week-block + .week-block { break-before: page; page-break-before: always; }
+    .week-header, .day-header { break-after: avoid; page-break-after: avoid; }
 
     @media print {
       * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      body { padding: 16px 20px; }
-      .week-block { page-break-inside: avoid; }
+      html, body { background: #ffffff !important; }
+      body { padding: 0; }
     }
   </style>
 </head>

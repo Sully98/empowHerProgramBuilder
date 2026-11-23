@@ -581,6 +581,8 @@ body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--t
   color: var(--muted); text-align: center; margin-top: 20px;
 }
 .auth-switch-link { color: var(--accent); cursor: pointer; text-decoration: underline; }
+.auth-forgot-link { display: inline-block; margin-top: 6px; font-size: 12px; }
+.auth-heading { text-align: center; margin: 0 0 16px; font-size: 18px; }
 
 /* ─── DASHBOARD PAGE ─── */
 .dash-page { min-height: 100vh; background: var(--bg); display: flex; flex-direction: column; }

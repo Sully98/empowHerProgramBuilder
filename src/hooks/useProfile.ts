@@ -43,5 +43,12 @@ export function useProfile(user: User | null) {
     setProfile(prev => prev ? { ...prev, display_name: name } : prev);
   }, [user]);
 
-  return { profile, profileLoading, setRole, setDisplayName };
+  // Re-fetch without flipping profileLoading (which would show the full-screen overlay)
+  const refreshProfile = useCallback(async () => {
+    if (!user) return;
+    const p = await getProfile(user.id);
+    if (p) setProfile(p);
+  }, [user]);
+
+  return { profile, profileLoading, setRole, setDisplayName, refreshProfile };
 }

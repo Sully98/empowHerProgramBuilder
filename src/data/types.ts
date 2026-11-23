@@ -123,6 +123,8 @@ export interface Profile {
   display_name: string | null;
   email: string;
   created_at: string;
+  has_access: boolean;
+  access_source: 'stripe' | 'manual' | null;
 }
 
 export interface CoachStudent {
