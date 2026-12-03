@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AuthPage } from './components/auth/AuthPage';
 import { RoleSelectPage } from './components/auth/RoleSelectPage';
+import { PaywallPage } from './components/auth/PaywallPage';
 import { DashboardPage } from './components/dashboard/DashboardPage';
 import { AppShell } from './components/app/AppShell';
 import { WebsitePage } from './components/landing/WebsitePage';
@@ -27,8 +28,8 @@ const PATH_VIEWS: Record<string, View> = Object.fromEntries(
 const viewFromPath = (path: string): View => PATH_VIEWS[path] ?? 'website';
 
 export default function App() {
-  const { user, loading: authLoading, signIn, signUp, signOut } = useAuth();
-  const { profile, profileLoading, setRole } = useProfile(user);
+  const { user, loading: authLoading, recovering, signIn, signUp, resetPassword, updatePassword, signOut } = useAuth();
+  const { profile, profileLoading, setRole, refreshProfile } = useProfile(user);
 
   const [view, setViewRaw] = useState<View>(() => viewFromPath(window.location.pathname));
   const setView = useCallback((v: View) => {
@@ -76,7 +77,7 @@ export default function App() {
 
   // After auth success: show role-select if first time, else go to destination
   useEffect(() => {
-    if (user && view === 'auth' && !profileLoading) {
+    if (user && view === 'auth' && !profileLoading && !recovering) {
       if (!profile?.role) {
         setView('role-select');
       } else {
@@ -88,7 +89,7 @@ export default function App() {
       }
       window.scrollTo(0, 0);
     }
-  }, [user, profile, profileLoading]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user, profile, profileLoading, recovering]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // After role is set: navigate to destination
   useEffect(() => {
@@ -101,6 +102,11 @@ export default function App() {
       window.scrollTo(0, 0);
     }
   }, [profile?.role]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Password recovery link: force the auth view so the user can set a new password
+  useEffect(() => {
+    if (recovering && view !== 'auth') setView('auth');
+  }, [recovering, view, setView]);
 
   // Guard: if no user and on a protected view, redirect
   useEffect(() => {
@@ -184,6 +190,12 @@ export default function App() {
   if (user) appShellUserRef.current = user;
   const appShellUser = appShellUserRef.current;
 
+  // Same idea for paywall access: useProfile resets profile to null whenever user goes null,
+  // so remember the last known value. AppShell only mounts once access is known to be true
+  // and is never unmounted by a transient null.
+  const hasAccessRef = useRef(false);
+  if (profile) hasAccessRef.current = profile.has_access;
+
   return (
     <>
       {/* Loading overlay — rendered on top so nothing underneath unmounts */}
@@ -218,6 +230,9 @@ export default function App() {
         <AuthPage
           onSignIn={signIn}
           onSignUp={signUp}
+          onResetPassword={resetPassword}
+          onUpdatePassword={updatePassword}
+          recovering={recovering}
           onBack={openLanding}
         />
       )}
@@ -226,7 +241,16 @@ export default function App() {
         <RoleSelectPage onSelect={handleRoleSelect} />
       )}
 
-      {!isLoading && view === 'dashboard' && user && profile && (
+      {!isLoading && user && profile && !profile.has_access && (view === 'dashboard' || view === 'app') && (
+        <PaywallPage
+          email={profile.email}
+          refreshProfile={refreshProfile}
+          onSignOut={handleSignOut}
+          onBack={openWebsite}
+        />
+      )}
+
+      {!isLoading && view === 'dashboard' && user && profile && profile.has_access && (
         <DashboardPage
           user={user}
           profile={profile}
@@ -241,7 +265,7 @@ export default function App() {
 
       {/* AppShell stays mounted once opened — uses stable user ref so a brief
           null from Supabase token refresh doesn't cause an unmount/remount */}
-      {appShellEverOpened && appShellUser && (
+      {appShellEverOpened && appShellUser && hasAccessRef.current && (
         <div style={{ display: view === 'app' ? undefined : 'none' }}>
           <AppShell
             key={`${loadedProgram?.id ?? 'new'}-${viewForStudent?.id ?? 'self'}`}

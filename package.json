@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "packageManager": "yarn@1.22.22",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -14,6 +15,7 @@
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "resend": "^6.18.1",
+    "stripe": "^23.1.0",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
